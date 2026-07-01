@@ -54,19 +54,38 @@
 fetch('./task1_cmb_output/600036.SH_daily.csv')
   .then(r => r.text())
   .then(csv => {
+    // 移除 BOM
+    if (csv.charCodeAt(0) === 0xFEFF) csv = csv.slice(1);
     const lines = csv.trim().split('\n');
-    const header = lines[0].split(',');
-    const idx = (k) => header.indexOf(k);
-    const rows = lines.slice(1).map(l => l.split(','));
-    const dates = rows.map(r => r[idx('trade_date')]);
-    const close = rows.map(r => parseFloat(r[idx('close')]));
-    const open = rows.map(r => parseFloat(r[idx('open')]));
-    const high = rows.map(r => parseFloat(r[idx('high')]));
-    const low = rows.map(r => parseFloat(r[idx('low')]));
-    const vol = rows.map(r => parseFloat(r[idx('vol')]));
+    const header = lines[0].split(',').map(h => h.trim());
+    // 容错:列名可能是中文或英文
+    const idx = (...keys) => {
+      for (const k of keys) {
+        const i = header.indexOf(k);
+        if (i !== -1) return i;
+      }
+      return -1;
+    };
+    const iDate = idx('trade_date', '交易日期', 'date');
+    const iOpen = idx('open', '开盘价', '开盘');
+    const iHigh = idx('high', '最高价', '最高');
+    const iLow  = idx('low',  '最低价', '最低');
+    const iClose= idx('close','收盘价', '收盘');
+    const iVol  = idx('vol',  '成交量(手)', 'vol', '成交量', 'volume');
 
-    // 格式化 YYYYMMDD -> MM-DD
-    const xLabels = dates.map(d => `${d.slice(4,6)}-${d.slice(6,8)}`);
+    const rows = lines.slice(1).map(l => l.split(','));
+    const dates = rows.map(r => r[iDate]);
+    const close = rows.map(r => parseFloat(r[iClose]));
+    const open  = rows.map(r => parseFloat(r[iOpen]));
+    const high  = rows.map(r => parseFloat(r[iHigh]));
+    const low   = rows.map(r => parseFloat(r[iLow]));
+    const vol   = rows.map(r => parseFloat(r[iVol]));
+
+    // 格式化 YYYYMMDD 或 YYYY-MM-DD -> MM-DD
+    const xLabels = dates.map(d => {
+      const s = String(d).replace(/-/g, '');
+      return `${s.slice(4,6)}-${s.slice(6,8)}`;
+    });
 
     // 均线
     const ma = (n) => close.map((_, i, arr) => {
