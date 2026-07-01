@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>TASK1 · 招商银行 (600036.SH) 一年走势看板</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+    padding: 32px 20px;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 28px; margin-bottom: 6px; background: linear-gradient(90deg,#60a5fa,#a78bfa); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .sub { color: #94a3b8; margin-bottom: 24px; font-size: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .kpi { background: rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 16px; backdrop-filter: blur(10px); }
+  .kpi .label { font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
+  .kpi .value { font-size: 22px; font-weight: 600; }
+  .kpi .value.up { color: #f87171; }
+  .kpi .value.down { color: #4ade80; }
+  .chart { background: rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; margin-bottom: 18px; }
+  .chart h3 { font-size: 14px; color: #cbd5e1; margin-bottom: 10px; font-weight: 500; }
+  #price, #ma, #vol { width: 100%; height: 360px; }
+  footer { text-align:center; color:#64748b; font-size:12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>招商银行 (600036.SH) · 近一年日线数据看板</h1>
+  <p class="sub">数据源:Tushare Pro · 周期:2025-06-30 → 2026-06-30 · 交易日:243 天</p>
+
+  <div class="kpis">
+    <div class="kpi"><div class="label">期初价</div><div class="value">45.95</div></div>
+    <div class="kpi"><div class="label">期末价</div><div class="value">35.50</div></div>
+    <div class="kpi"><div class="label">区间收益</div><div class="value up">-22.74%</div></div>
+    <div class="kpi"><div class="label">年化波动率</div><div class="value">17.06%</div></div>
+    <div class="kpi"><div class="label">最大回撤</div><div class="value down">-26.41%</div></div>
+    <div class="kpi"><div class="label">区间最高 / 日期</div><div class="value">48.24 · 2025-07-10</div></div>
+    <div class="kpi"><div class="label">区间最低 / 日期</div><div class="value">35.50 · 2026-06-30</div></div>
+  </div>
+
+  <div class="chart"><h3>图1 · 收盘价走势</h3><div id="price"></div></div>
+  <div class="chart"><h3>图2 · 收盘价 + 5/10/20 日均线</h3><div id="ma"></div></div>
+  <div class="chart"><h3>成交量 (柱状)</h3><div id="vol"></div></div>
+
+  <footer>北京大学光华管理学院 BA 线上工作坊 · 第25期 · TASK1 · 包涵</footer>
+</div>
+
+<script>
+fetch('./task1_cmb_output/600036.SH_daily.csv')
+  .then(r => r.text())
+  .then(csv => {
+    const lines = csv.trim().split('\n');
+    const header = lines[0].split(',');
+    const idx = (k) => header.indexOf(k);
+    const rows = lines.slice(1).map(l => l.split(','));
+    const dates = rows.map(r => r[idx('trade_date')]);
+    const close = rows.map(r => parseFloat(r[idx('close')]));
+    const open = rows.map(r => parseFloat(r[idx('open')]));
+    const high = rows.map(r => parseFloat(r[idx('high')]));
+    const low = rows.map(r => parseFloat(r[idx('low')]));
+    const vol = rows.map(r => parseFloat(r[idx('vol')]));
+
+    // 格式化 YYYYMMDD -> MM-DD
+    const xLabels = dates.map(d => `${d.slice(4,6)}-${d.slice(6,8)}`);
+
+    // 均线
+    const ma = (n) => close.map((_, i, arr) => {
+      if (i < n - 1) return null;
+      let s = 0; for (let j = i - n + 1; j <= i; j++) s += arr[j];
+      return +(s / n).toFixed(2);
+    });
+    const ma5 = ma(5), ma10 = ma(10), ma20 = ma(20);
+
+    // 图1
+    const c1 = echarts.init(document.getElementById('price'), 'dark');
+    c1.setOption({
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis' },
+      xAxis: { type: 'category', data: xLabels, axisLabel: { fontSize: 10 } },
+      yAxis: { type: 'value', scale: true },
+      grid: { left: 50, right: 20, top: 20, bottom: 40 },
+      series: [{ name: '收盘价', type: 'line', data: close, smooth: true, lineStyle: { width: 2, color: '#60a5fa' }, areaStyle: { color: 'rgba(96,165,250,0.15)' } }]
+    });
+
+    // 图2
+    const c2 = echarts.init(document.getElementById('ma'), 'dark');
+    c2.setOption({
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['收盘价','MA5','MA10','MA20'], textStyle: { color: '#cbd5e1' } },
+      xAxis: { type: 'category', data: xLabels, axisLabel: { fontSize: 10 } },
+      yAxis: { type: 'value', scale: true },
+      grid: { left: 50, right: 20, top: 40, bottom: 40 },
+      series: [
+        { name:'收盘价', type:'line', data: close, lineStyle:{ color:'#60a5fa', width:2 }, smooth:true },
+        { name:'MA5', type:'line', data: ma5, smooth:true, lineStyle:{ color:'#f59e0b' } },
+        { name:'MA10', type:'line', data: ma10, smooth:true, lineStyle:{ color:'#a78bfa' } },
+        { name:'MA20', type:'line', data: ma20, smooth:true, lineStyle:{ color:'#4ade80' } }
+      ]
+    });
+
+    // 图3
+    const c3 = echarts.init(document.getElementById('vol'), 'dark');
+    c3.setOption({
+      backgroundColor: 'transparent',
+      tooltip: { trigger: 'axis' },
+      xAxis: { type: 'category', data: xLabels, axisLabel: { fontSize: 10 } },
+      yAxis: { type: 'value' },
+      grid: { left: 60, right: 20, top: 20, bottom: 40 },
+      series: [{ name:'成交量(手)', type:'bar', data: vol, itemStyle: { color: 'rgba(96,165,250,0.6)' } }]
+    });
+
+    window.addEventListener('resize', () => { c1.resize(); c2.resize(); c3.resize(); });
+  })
+  .catch(e => alert('CSV 加载失败,请确认 task1_cmb_output/600036.SH_daily.csv 与 index.html 同目录'));
+</script>
+</body>
+</html>

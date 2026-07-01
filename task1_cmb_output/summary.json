@@ -1,0 +1,16 @@
+{
+  "stock_code": "600036.SH",
+  "stock_name": "招商银行",
+  "start_date": "2025-06-30",
+  "end_date": "2026-06-30",
+  "trading_days": 243,
+  "start_price": 45.95,
+  "end_price": 35.5,
+  "period_return_pct": -22.742110990206754,
+  "annual_volatility_pct": 17.062785171871106,
+  "max_drawdown_pct": -26.409618573797683,
+  "max_price": 48.24,
+  "max_date": "2025-07-10",
+  "min_price": 35.5,
+  "min_date": "2026-06-30"
+}
