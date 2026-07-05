@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BA Quant Workshop - TASK2 看板</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            background: #28a745;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .kanban {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .kanban-column {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+        }
+        
+        .kanban-column h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .task-card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 4px solid #28a745;
+        }
+        
+        .task-card.pending {
+            border-left-color: #ffc107;
+        }
+        
+        .task-card h4 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+        
+        .task-card p {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+        
+        .task-status {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-top: 8px;
+            background: #28a745;
+            color: white;
+        }
+        
+        .task-status.pending {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .charts-section {
+            margin-top: 30px;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .chart-card {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        
+        .chart-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .chart-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .chart-card h4 {
+            padding: 15px;
+            color: #667eea;
+        }
+        
+        .links-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .links-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .link-button {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 5px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .link-button:hover {
+            background: #764ba2;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 BA Quant Workshop</h1>
+            <p>TASK2 - 金融数据分析与技术指标计算</p>
+            <span class="status-badge">✅ 已完成</span>
+        </div>
+        
+        <div class="content">
+            <div class="kanban">
+                <div class="kanban-column">
+                    <h3>📋 作业要求</h3>
+                    <div class="task-card">
+                        <h4>1. 数据基础诊断</h4>
+                        <p>缺失值检查、描述性统计量计算</p>
+                        <span class="task-status">✅ 已完成</span>
+                    </div>
+                    <div class="task-card">
+                        <h4>2. 基础指标介绍</h4>
+                        <p>RSI、MACD、布林带计算方法及作用</p>
+                        <span class="task-status">✅ 已完成</span>
+                    </div>
+                    <div class="task-card">
+                        <h4>3. Python编程实现</h4>
+                        <p>加载数据、计算指标、绘制图表</p>
+                        <span class="task-status">✅ 已完成</span>
+                    </div>
+                    <div class="task-card">
+                        <h4>4. 扩展指标</h4>
+                        <p>KDJ指标介绍、计算及可视化</p>
+                        <span class="task-status">✅ 已完成</span>
+                    </div>
+                </div>
+                
+                <div class="kanban-column">
+                    <h3>🔧 技术实现</h3>
+                    <div class="task-card">
+                        <h4>数据来源</h4>
+                        <p>招商银行(600036)<br>2025-06-30 至 2026-06-30</p>
+                        <span class="task-status">✅ 已完成</span>
+                    </div>
+                    <div class="task-card">
+                        <h4>计算指标</h4>
+                        <p>RSI、MACD、布林带、KDJ</p>
+                        <span class="task-status">✅ 已完成</span>
+                    </div>
+                    <div class="task-card">
+                        <h4>可视化</h4>
+                        <p>4个指标图表（PNG格式）</p>
+                        <span class="task-status">✅ 已完成</span>
+                    </div>
+                    <div class="task-card">
+                        <h4>作业报告</h4>
+                        <p>Word + PDF格式</p>
+                        <span class="task-status">✅ 已完成</span>
+                    </div>
+                </div>
+                
+                <div class="kanban-column">
+                    <h3>📈 关键结果</h3>
+                    <div class="task-card">
+                        <h4>数据质量</h4>
+                        <p>✅ 无缺失值<br>✅ 243条有效记录</p>
+                        <span class="task-status">✅ 通过</span>
+                    </div>
+                    <div class="task-card">
+                        <h4>RSI指标</h4>
+                        <p>最新值: 27.52（超卖区）</p>
+                        <span class="task-status">✅ 正常</span>
+                    </div>
+                    <div class="task-card">
+                        <h4>MACD指标</h4>
+                        <p>最新值: -0.5607（柱状图为负）</p>
+                        <span class="task-status">✅ 正常</span>
+                    </div>
+                    <div class="task-card">
+                        <h4>KDJ指标</h4>
+                        <p>K=10.60, D=11.59, J=8.63（超卖区）</p>
+                        <span class="task-status">✅ 正常</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="charts-section">
+                <h3>📊 可视化图表</h3>
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <img src="task2/figures/600036_bollinger.png" alt="布林带指标">
+                        <h4>图1: 布林带指标（近60日）</h4>
+                    </div>
+                    <div class="chart-card">
+                        <img src="task2/figures/600036_rsi.png" alt="RSI指标">
+                        <h4>图2: RSI相对强弱指标</h4>
+                    </div>
+                    <div class="chart-card">
+                        <img src="task2/figures/600036_macd.png" alt="MACD指标">
+                        <h4>图3: MACD指标</h4>
+                    </div>
+                    <div class="chart-card">
+                        <img src="task2/figures/600036_kdj.png" alt="KDJ指标">
+                        <h4>图4: KDJ随机指标</h4>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="links-section">
+                <h3>🔗 相关链接</h3>
+                <a href="https://github.com/bhhahg/BA-Quant-Workshop" class="link-button">📦 GitHub仓库</a>
+                <a href="https://github.com/bhhahg/BA-Quant-Workshop/tree/master/task2" class="link-button">📁 TASK2文件夹</a>
+                <a href="https://github.com/bhhahg/BA-Quant-Workshop/blob/master/task2/task2.py" class="link-button">💻 查看代码</a>
+                <a href="https://github.com/bhhahg/BA-Quant-Workshop/blob/master/task2/%E5%8C%85%E6%B6%B5+TASK2.docx" class="link-button">📄 作业报告</a>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>BA Quant Workshop - TASK2 Project Dashboard</p>
+            <p>最后更新: 2026-07-05</p>
+        </div>
+    </div>
+</body>
+</html>
